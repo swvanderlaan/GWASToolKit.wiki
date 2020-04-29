@@ -1,6 +1,24 @@
+# Introduction
+
 To run any analysis, you need to set up the configuration file, `gwastoolkit.conf`. Below I will take you through the setup of the configuration file and break it down for you.
 
+We do have some assumptions:
+
+* `GWASToolKit` works on a `SGE` system which is `CentOS7+` based.
+* You should have installed [QCTOOL v1.5](https://www.well.ox.ac.uk/~gav/qctool/index.html); currently `QCTOOL` is on v2, older versions can be found on the [BitBucket](https://bitbucket.org/gavinband/qctool/downloads/?tab=branches).
+* You should have installed [SNPTEST v2.5.4beta3+](https://www.well.ox.ac.uk/~gav/snptest/#frequentist_tests).
+* You should have installed [PLINK v1.9](https://www.cog-genomics.org/plink2/).
+
 # Top section
+
+In the top part you set up some general things, which should never change between analyses.
+
+You can use the `#`-sign to comment out lines in the configuration file, these will not be read by the `bash`-based scripts.
+
+You will need to set the directory where you installed all your software, for instance:
+`SOFTWARE="/hpc/local/CentOS7/dhl_ec/software"`.
+
+You should indicate where you cloned this repository, for instance:
 
 ```
 ### CONFIGURATION FILE FOR GWASTOOLKIT ###
@@ -67,7 +85,9 @@ QTIMEGENECLEANER="h_rt=01:00:00" # 1hours to clean
 # 'n' No mail is sent.
 YOUREMAIL="s.w.vanderlaan-2@umcutrecht.nl"
 MAILSETTINGS="a"
+```
 
+```
 # ANALYSIS SETTINGS
 # REQUIRED: Path_to where the main analysis directory resides.
 PROJECTDIR="/hpc/dhl_ec/svanderlaan/projects/SOMEDIR"
