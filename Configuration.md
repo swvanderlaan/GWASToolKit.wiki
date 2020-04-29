@@ -282,6 +282,7 @@ STANDARDIZE="RAW"
 
 You can also use a couple of the model options that `SNPTEST` provides. 
 
+```
 # REQUIRED: You can choose one of these method options [expected/score/newml] -- expected is likely best;
 # refer to SNPTEST documentation and more method options.
 # If you choose `-method newml`, you must supply the baseline-phenotype to which the other
@@ -291,6 +292,7 @@ BASELINEPHENOTYPE="control"
 ```
 
 Lastly, you can condition on a (list of) variant(s). 
+
 ```
 # REQUIRED: You can indicate to condition on a (list of) variant(s) [NORMAL/CONDITION]; refer to SNPTEST documentation.
 CONDITION="NORMAL"
