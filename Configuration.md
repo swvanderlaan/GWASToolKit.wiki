@@ -1,0 +1,1 @@
+To run any analysis, you need to set up the configuration file, `gwastoolkit.conf`. Below I will take you through the setup of the configuration file.
