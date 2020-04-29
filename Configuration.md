@@ -217,12 +217,21 @@ You can set the exclusion criteria now using a flag in SNPTEST 2.5.4beta3 `-[in/
 ### DEFAULT
 EXCLUSION_CRITERIA="-exclude_samples_where \"SELECTION\"==\"not_selected\" "
 
-```
 # ### AEGS specific exclusion lists
 EXCLUSION="EXCL_DEFAULT"
 ```
 
+#### Variant, gene, and regional lists
 
+Depending on the type of analysis you chose, for you need to provide a list of variants or genes, or indicate a region of interest.
+
+You can do this here.
+
+##### Variant lists
+
+A variant list is given by a variant-identifier, and chromosome-base-pair positions, without headers. `GWASToolKit` will use the `chr:bp` to extract the relevant variants from the genetic data for analysis.
+
+```
 # REQUIRED: ANALYSIS SPECIFIC ARGUMENTS
 # For per-variant analysis
 # EXAMPLE FORMAT
@@ -231,38 +240,88 @@ EXCLUSION="EXCL_DEFAULT"
 # rs4321 14 12345567
 # rs9876 20 12345567
 VARIANTLIST="${PROJECTDIR}/variantlist.txt"
+```
 
+##### Regions of interest
+A regional analysis can currently only be done for one specific region. In a newer version you can provide a list of regions. 
+
+```
+# REQUIRED: For regional analysis -- handle this via a file! NEW VERSION
+CHR="1" # e.g. 1
+REGION_START="154376264" # e.g. 154376264
+REGION_END="154476264" # e.g. 154476264
+```
+
+##### Gene lists
+
+This is a simple list of genes, but they should exist in the reference (see below), given by the variable `HG19_GENES="${GWASTOOLKITDIR}/RESOURCES/glist-hg19.gz"`.
+
+```
+# REQUIRED: For per-gene analysis
+GENES_FILE="${PROJECTDIR}/genelist.txt"
+```
+
+
+#### LocusZoom
+`GWASToolKit` will automagically make fancy regional association plots, a.k.a. [LocusZoom-plots](http://locuszoom.org).
+
+```
+# REQUIRED: For GWAS/REGION/GENE analysis
+RANGE="500000" # 500000=500kb, needed for GWAS (LocusZoom plots); and GENE analyses (analysis and LocusZoom plots)
+```
+
+
+#### Statistical methods
+
+You can indicate whether the phenotype is standardised or not.
+
+```
 # REQUIRED: For GWAS, GENE, REGIONAL, and VARIANT analyses -- options: [STANDARDIZE/RAW]
 STANDARDIZE="RAW"
+```
+
+You can also use a couple of the model options that `SNPTEST` provides. 
+
 # REQUIRED: You can choose one of these method options [expected/score/newml] -- expected is likely best;
 # refer to SNPTEST documentation and more method options.
 # If you choose `-method newml`, you must supply the baseline-phenotype to which the other
 # discrete phenotypes are compared.
 METHOD="expected"
 BASELINEPHENOTYPE="control"
+```
+
+Lastly, you can condition on a (list of) variant(s). 
+```
 # REQUIRED: You can indicate to condition on a (list of) variant(s) [NORMAL/CONDITION]; refer to SNPTEST documentation.
 CONDITION="NORMAL"
 # CONDITIONLIST="${PROJECTDIR}/conditionvariants.rs2521501.txt"
 CONDITIONLIST="${PROJECTDIR}/conditionvariants.rs17514846.txt"
+```
 
+#### Clumping
+
+For a GWAS results will be clumped using PLINK, you can set some settings here to this end.
+
+```
 # REQUIRED: For GWAS -- make PLINK/this work with VCF files NEW VERSION
 CLUMP_P2="1"
 CLUMP_P1="0.000005" # should be of the form 0.005 rather than 5e-3
 CLUMP_R2="0.2"
 CLUMP_KB="500"
 CLUMP_FIELD="P"
+```
 
-# REQUIRED: For regional analysis -- handle this via a file! NEW VERSION
-CHR="1" # e.g. 1
-REGION_START="154376264" # e.g. 154376264
-REGION_END="154476264" # e.g. 154476264
 
-# REQUIRED: For per-gene analysis
-GENES_FILE="${PROJECTDIR}/genelist.txt"
+## Filtering results
+We analyse all the data available, regardless of imputation quality and allele frequencies. In this section you can filter the results using 4 criteria.
 
-# REQUIRED: For GWAS/REGION/GENE analysis
-RANGE="500000" # 500000=500kb, needed for GWAS (LocusZoom plots); and GENE analyses (analysis and LocusZoom plots)
+* _INFO_: INFO-score, the imputation quality calculated by `SNP-TEST`.
+* _MAC_: minor allele counts.
+* _CAF_: coded allele frequency, note that `SNPTEST` uses the B-allele as the 'effect' allele, and the B-allele is the coded allele in `IMPUTE2` based `Oxford`-style formatted genetic data.
+* _INFO_: effect size and standard errors, _e.g._ these are set by default at 100 but should be edited based on the phenotype you study.
 
+
+```
 # REQUIRED: Filter settings -- specifically, GWAS, GENE and REGIONAL analyses
 INFO="0.3"
 MAC="6"
