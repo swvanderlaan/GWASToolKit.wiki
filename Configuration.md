@@ -8,17 +8,51 @@ We do have some assumptions:
 * You should have installed [QCTOOL v1.5](https://www.well.ox.ac.uk/~gav/qctool/index.html); currently `QCTOOL` is on v2, older versions can be found on the [BitBucket](https://bitbucket.org/gavinband/qctool/downloads/?tab=branches).
 * You should have installed [SNPTEST v2.5.4beta3+](https://www.well.ox.ac.uk/~gav/snptest/#frequentist_tests).
 * You should have installed [PLINK v1.9](https://www.cog-genomics.org/plink2/).
+* You should have [LocusZoom v1.3 stand-alone](https://genome.sph.umich.edu/wiki/LocusZoom_Standalone) installed. 
 
-# Top section
+# Configuration file
 
 In the top part you set up some general things, which should never change between analyses.
 
 You can use the `#`-sign to comment out lines in the configuration file, these will not be read by the `bash`-based scripts.
 
+## Software
 You will need to set the directory where you installed all your software, for instance:
 `SOFTWARE="/hpc/local/CentOS7/dhl_ec/software"`.
 
 You should indicate where you cloned this repository, for instance:
+``
+
+You should indicate where you have the software described above installed, for instance:
+```
+SNPTEST="${SOFTWARE}/snptest_v2.5.4-beta3_linux_x86_64_static/snptest_v2.5.4-beta3"
+PLINK2="${SOFTWARE}/plink_v1.9"
+LOCUSZOOM13="/hpc/local/CentOS7/dhl_ec/software/locuszoom_1.3/bin/locuszoom"
+```
+
+## Memory & Time
+Since we are using the `Sun Grid Engine (SGE)` system we need to provide memory and time settings for various steps in the process. For instance, for a GWAS we split the analyses per chromosome, which works for us with n = 2,000 samples. You will probably have to edit this, if your sample is larger. In our case the time and memory for the analysis of one chromosome is as follows:
+```
+QMEMGWAS="h_vmem=8G" # '8Gb' for GWAS
+QTIMEGWAS="h_rt=12:00:00" # 12 hours for GWAS
+```
+I have provided these memory and timing settings for all steps, you probably don't have to change these.
+
+## Notifications
+You can be notified when (sub)-analytical steps are beginning or ending, or worse, are aborted. You can set this as follows:
+```
+# REQUIRED: mailing settings
+# you're e-mail address; you'll get an email when the job has ended or when it was aborted
+# 'b' Mail is sent at the beginning of the job;
+# 'e' Mail is sent at the end of the job;
+# 'a' Mail is sent when the job is aborted or rescheduled.
+# 's' Mail is sent when the job is suspended;
+# 'n' No mail is sent.
+YOUREMAIL="s.w.vanderlaan-2@umcutrecht.nl"
+MAILSETTINGS="a"
+```
+
+The top part of your configuration file should look like the one below.
 
 ```
 ### CONFIGURATION FILE FOR GWASTOOLKIT ###
@@ -87,6 +121,14 @@ YOUREMAIL="s.w.vanderlaan-2@umcutrecht.nl"
 MAILSETTINGS="a"
 ```
 
+## Analysis settings
+
+### Folder structure
+You have probably organized your work in folders, here you can set these. You should set a `PROJECTDIR` and provide a `PROJECTNAME`. 
+
+These two variables are used to create new folders in the `PROJECTDIR` and to name files, error-logs, and script-names. You should also add an additional name to indicate the study-name: `STUDY_TYPE`; in our case we have prepared 7 datasets for local analyses. This name will also be used to name files.
+
+You can add this to the configuration file:
 ```
 # ANALYSIS SETTINGS
 # REQUIRED: Path_to where the main analysis directory resides.
@@ -95,11 +137,28 @@ PROJECTDIR="/hpc/dhl_ec/svanderlaan/projects/SOMEDIR"
 # REQUIRED: Name of the project.
 PROJECTNAME="SOME_FANCY_PROJECTNAME"
 
+# You can choose one of these options [AEGS/AAAGS/CTMM/UCORBIO/MYOMARKER/HELPFULL/RIVM].
+STUDY_TYPE="AEGS"
+```
+
+
+### Analysis specifics
+You can run 4 types of analyses:
+
+* Genome-wide association studies (GWAS)
+* Per-variant analyses, based on a list of variants
+* Per-gene analyses, based on  a list of genes.
+* Regional analyses, indicated by chromosomal start and end.
+
+You can indicate this by the following code:
+```
 # REQUIRED: Analysis settings.
 # You can choose one of these options [GWAS/VARIANT/REGION/GENES].
 ANALYSIS_TYPE="VARIANT"
-# You can choose one of these options [AEGS/AAAGS/CTMM/UCORBIO/MYOMARKER/HELPFULL/RIVM].
-STUDY_TYPE="AEGS"
+```
+
+
+```
 
 # REQUIRED
 # Indicate the file extension used for the genetic data [bgen, gen, gen.gz, vcf, vcf.gz]
@@ -115,131 +174,23 @@ PHENOTYPE_FILE="${PROJECTDIR}/phenotypes.txt"
 
 # SPECIFIC DATA SETTINGS
 #
-# REQUIRED: location of [imputed] data to use -- all BGEN-format.
+# REQUIRED: location of [imputed] data to use
 #
-# ### AEGS, 1000G phase 3, GoNL5 - bgen files
-# IMPUTEDDATA="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_IMPUTE2_1000Gp3_GoNL5/aegs_combo_1kGp3GoNL5_RAW_chr"
-# ### AEGS, 1000G phase 1
-# IMPUTEDDATA="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_IMPUTE2_BBMRI_1000Gp1v3/aegs_combo_1000g_RAW_chr"
-# ### AEGS, GoNL4
-# IMPUTEDDATA="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_IMPUTE2_BBMRI_GoNL4/aegs_combo_gonl4_RAW_chr"
 # ### AEGS, 1000G phase 3 and HRC r1.1 combined (Michigan Imputation Server) - vcf.gz files
 IMPUTEDDATA="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11/aegs.qc.1kgp3hrcr11.chr"
 IMPUTEDDATA_CHRX="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11/_chr23_1kg_gonl5/aegs.1kgp3gonl5.chr"
 
-### AAAGS, 1000G phase 3, GoNL5
-# IMPUTEDDATA="/hpc/dhl_ec/data/_aaa_originals/AAAGS_IMPUTE2_1000Gp3_GoNL5/aaags_1kGp3GoNL5_RAW_chr"
-### AAAGS, 1000G phase 3 (Michigan Imputation Server)
-# IMPUTEDDATA="/hpc/dhl_ec/data/_aaa_originals/AAAGS_EAGLE2_1000Gp3/aaags.1kgp3.chr"
-### AAAGS, HRC r1.1 (Michigan Imputation Server)
-# IMPUTEDDATA="/hpc/dhl_ec/data/_aaa_originals/AAAGS_EAGLE2_HRC_r11_2016/aaags.hrc_r11_2016.chr"
-
-# ### CTMMGS, 1000G phase 3, GoNL5
-# IMPUTEDDATA="/hpc/dhl_ec/data/_ctmm_originals/CTMMAxiomTX_IMPUTE2_1000Gp3_GoNL5/ctmm_1kGp3GoNL5_RAW_chr"
-### CTMMGS, 1000G phase 3 (Michigan Imputation Server)
-# IMPUTEDDATA="/hpc/dhl_ec/data/_ctmm_originals/CTMMAxiomTX_EAGLE2_1000Gp3/ctmmgs.1kgp3.chr"
-### CTMMGS, HRC r1.1 (Michigan Imputation Server)
-# IMPUTEDDATA="/hpc/dhl_ec/data/_ctmm_originals/CTMMAxiomTX_EAGLE2_HRC_r11_2016/ctmmgs.hrc_r11_2016.chr"
 
 # REQUIRED: location of sample file.
 #
 # ### AEGS
 SAMPLE_FILE="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11_pheno/20200419.QC.AEGS123.sample"
 SAMPLE_FILE_CHRX="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11_pheno/20200419.QC.AEGS123.chrX.sample"
-
-# ### AAAGS
-# SAMPLE_FILE="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/aaags_phenocov.sample"
-
-# ### CTMMGS
-# SAMPLE_FILE="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/ctmm_phenocov.sample"
-
-### REQUIRED: exclusion criteria according to the format "-[in/ex]clude_samples_where <name> [=|==|!=] <value>"
-### OLD Version
-### exclusion-lists
-### SampleID123X
-### SampleID123Y
-### SampleID123Z
-
 ### DEFAULT
 EXCLUSION_CRITERIA="-exclude_samples_where \"SELECTION\"==\"not_selected\" "
 
 # ### AEGS specific exclusion lists
 EXCLUSION="EXCL_DEFAULT"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA.list
-# EXCLUSION="EXCL_FEMALES"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_Females.list
-# EXCLUSION="EXCL_MALES"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_Males.list
-# EXCLUSION="EXCL_CKD"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_CKD.list
-# EXCLUSION="EXCL_NONCKD"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_nonCKD.list
-# EXCLUSION="EXCL_T2D"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_T2D.list
-# EXCLUSION="EXCL_NONT2D"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_nonT2D.list
-# EXCLUSION="EXCL_SMOKER"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_SMOKER.list
-# EXCLUSION="EXCL_NONSMOKER"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_nonSMOKER.list
-# EXCLUSION="EXCL_PRE2007"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_pre2007.list
-# EXCLUSION="EXCL_POST2007"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_post2007.list
-# EXCLUSION="EXCL_DIURETICS"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_DIURETICS.list
-# EXCLUSION="EXCL_NONDIURETICS"
-# EXCLUSION_LIST=/hpc/dhl_ec/data/_ae_originals/pheno_cov_exclusions/exclusion_nonCEA_nonDIURETICS.list
-
-# ### AAAGS specific exclusion lists
-# EXCLUSION="EXCL_DEFAULT"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS.list"
-# EXCLUSION="EXCL_FEMALES"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_Females.list"
-# EXCLUSION="EXCL_MALES"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_Males.list"
-# EXCLUSION="EXCL_CKD" -- does not exist yet
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_CKD.list"
-# EXCLUSION="EXCL_NONCKD" -- does not exist yet
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_nonCKD.list"
-# EXCLUSION="EXCL_T2D"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_T2D.list"
-# EXCLUSION="EXCL_NONT2D"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_nonT2D.list"
-# EXCLUSION="EXCL_SMOKER"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_SMOKER.list"
-# EXCLUSION="EXCL_NONSMOKER"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_nonSMOKER.list"
-# EXCLUSION="EXCL_DIURETICS"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_DIURETICS.list"
-# EXCLUSION="EXCL_NONDIURETICS"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGS_nonDIURETICS.list"
-# EXCLUSION="EXCL_DEFAULT_NONAAA"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_aaa_originals/pheno_cov_exclusions/exclusion_nonAAAGSnonAAA.list"
-
-### CTMMGS specific exclusion lists
-# EXCLUSION="EXCL_DEFAULT"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM.list"
-# EXCLUSION="EXCL_FEMALES"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_FEMALES.list"
-# EXCLUSION="EXCL_MALES"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_MALES.list"
-# EXCLUSION="EXCL_CKD" -- does not exist yet
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_CKD.list"
-# EXCLUSION="EXCL_NONCKD" -- does not exist yet
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_nonCKD.list"
-# EXCLUSION="EXCL_T2D"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_T2D.list"
-# EXCLUSION="EXCL_NONT2D"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_nonT2D.list"
-# EXCLUSION="EXCL_SMOKER"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_SMOKER.list"
-# EXCLUSION="EXCL_NONSMOKER"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_nonSMOKER.list"
-# EXCLUSION="EXCL_DIURETICS"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_DIURETICS.list"
-# EXCLUSION="EXCL_NONDIURETICS"
-# EXCLUSION_LIST="/hpc/dhl_ec/data/_ctmm_originals/pheno_cov_exclusions/exclusion_nonCTMM_nonDIURETICS.list"
 
 # REQUIRED: ANALYSIS SPECIFIC ARGUMENTS
 # For per-variant analysis
