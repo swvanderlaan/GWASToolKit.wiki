@@ -1,3 +1,3 @@
-Welcome to the GWASToolKit wiki!
+Welcome to the **GWASToolKit** wiki!
 
-I will start filling this in the coming weeks.
+Here we provide an extensive explanation of the `gwastoolkit` file. Some examples of analyses. And a FAQs page. 
