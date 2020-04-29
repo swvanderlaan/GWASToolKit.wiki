@@ -363,4 +363,4 @@ HG19_GENES="${GWASTOOLKITDIR}/RESOURCES/glist-hg19.gz"
 ```
 
 # Epilogue
-That's it, you have made your first `GWASToolKit.conf` file. As you will notice, you can probably copy paste 95% from the example given in `EXAMPLES/`.
+That's it, you have made your first `GWASToolKit.conf` file. As you will notice, you can probably copy paste 95% from the example given in [here](https://github.com/swvanderlaan/GWASToolKit/blob/master/gwastoolkit.conf).
