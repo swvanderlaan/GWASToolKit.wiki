@@ -143,6 +143,9 @@ STUDY_TYPE="AEGS"
 
 
 ### Analysis specifics
+There are some settings that try depending on the type of analysis you will run. You can set them in the next section.
+
+#### Analysis types
 You can run 4 types of analyses:
 
 * Genome-wide association studies (GWAS)
@@ -157,21 +160,11 @@ You can indicate this by the following code:
 ANALYSIS_TYPE="VARIANT"
 ```
 
+#### Genetic data
+
+You should set the location of the genetic data including the first part of the file name up to the chromosome number, _e.g._ the location could be `/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11`, and the filename of chromosome 22 could be `aegs.qc.1kgp3hrcr11.chr22.vcf.gz`, which you would indicate as `/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11/aegs.qc.1kgp3hrcr11.chr`.
 
 ```
-
-# REQUIRED
-# Indicate the file extension used for the genetic data [bgen, gen, gen.gz, vcf, vcf.gz]
-GENETICEXTENSION="vcf.gz"
-
-# REQUIRED: give a list of covariates in a file
-# Example covariate-list format:
-# COHORT Age sex PC1_2013 PC2_2013 PC3_2013 PC4_2013 PC5_2013 PC6_2013 PC7_2013 PC8_2013 PC9_2013 PC10_2013
-COVARIATE_FILE="${PROJECTDIR}/covariates.txt"
-
-# REQUIRED: give a list of phenotypes to be analyzed
-PHENOTYPE_FILE="${PROJECTDIR}/phenotypes.txt"
-
 # SPECIFIC DATA SETTINGS
 #
 # REQUIRED: location of [imputed] data to use
@@ -179,18 +172,56 @@ PHENOTYPE_FILE="${PROJECTDIR}/phenotypes.txt"
 # ### AEGS, 1000G phase 3 and HRC r1.1 combined (Michigan Imputation Server) - vcf.gz files
 IMPUTEDDATA="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11/aegs.qc.1kgp3hrcr11.chr"
 IMPUTEDDATA_CHRX="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11/_chr23_1kg_gonl5/aegs.1kgp3gonl5.chr"
+```
 
+You can provide the location of the `sample`-file in a similar fashion. I have made it a habit to put the sample file in the `PROJECTDIR`, because it is project-specific. As an example I give an example `sample`-file at the same location as the genetic data.
 
+```
 # REQUIRED: location of sample file.
 #
 # ### AEGS
 SAMPLE_FILE="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11_pheno/20200419.QC.AEGS123.sample"
 SAMPLE_FILE_CHRX="/hpc/dhl_ec/data/_ae_originals/AEGS_COMBINED_EAGLE2_1000Gp3v5HRCr11_pheno/20200419.QC.AEGS123.chrX.sample"
+```
+
+> Note, that we handle the X-chromosome a bit differently. The reason is very pragmatic: we have used a different reference for imputation of chromosome X and thus the number of samples and data are slightly different. In the near future this will change.
+
+
+#### File extension
+Now that `GWASToolKit` knows where the genetic data is, it also needs to know the file-extension. You can set this depending on what you have:
+
+```
+# REQUIRED
+# Indicate the file extension used for the genetic data [bgen, gen, gen.gz, vcf, vcf.gz]
+GENETICEXTENSION="vcf.gz"
+```
+
+#### Phenotypes and covariates
+
+You can provide any number of phenotypes and covariates, `GWASToolKit` will run each phenotype separately and store the results within the `PROJECTDIR` in separate folders. Since the covariates and phenotypes are 
+
+```
+# REQUIRED: give a list of covariates in a file
+# Example covariate-list format:
+# COHORT Age sex PC1_2013 PC2_2013 PC3_2013 PC4_2013 PC5_2013 PC6_2013 PC7_2013 PC8_2013 PC9_2013 PC10_2013
+COVARIATE_FILE="${PROJECTDIR}/covariates.txt"
+
+# REQUIRED: give a list of phenotypes to be analyzed
+PHENOTYPE_FILE="${PROJECTDIR}/phenotypes.txt"
+```
+
+#### Making exclusions
+You can set the exclusion criteria now using a flag in SNPTEST 2.5.4beta3 `-[in/ex]clude_samples_where`. We will also indicate this selection in the output filenames using the `EXCLUSION` variable.
+
+```
 ### DEFAULT
 EXCLUSION_CRITERIA="-exclude_samples_where \"SELECTION\"==\"not_selected\" "
 
+```
 # ### AEGS specific exclusion lists
 EXCLUSION="EXCL_DEFAULT"
+```
+
 
 # REQUIRED: ANALYSIS SPECIFIC ARGUMENTS
 # For per-variant analysis
@@ -237,13 +268,28 @@ INFO="0.3"
 MAC="6"
 CAF="0.005"
 BETA_SE="100"
+```
 
+## Other things
+
+There are some other variables that need to be set. In future versions these settings will probably be solved otherwise.
+
+```
 ### SYSTEM REQUIRED | NEVER CHANGE
 OUTPUT_DIR=${PROJECT}/snptest_results # review use of this considering the updates to scripts NEW VERSION
 VARIANTID="2" # this can handle by parseTable! NEW VERSION
 PVALUE="17" # this can handle by parseTable! NEW VERSION
 RANGELZ=$(expr "$RANGE" / 1000) # move this to the locuszoom-script! NEW VERSION
+```
 
+## References
+
+For the clumping, and per-gene analyses, we make use of references. You can indicate them here, we have several options available. You can create your own version of these references using the `resource.creator.sh` script.
+
+You only need to do this once - obviously.
+
+
+```
 # REQUIRED: References -- these will be created upon installation
 # You can choose one of these options [1kGp3v5GoNL5/1kGp1v3/GoNL4].
 REFERENCE="1kGp3v5GoNL5"
@@ -254,3 +300,6 @@ REFERENCEDATA="${GWASTOOLKITDIR}/RESOURCES/1000Gp3v5_EUR/1000Gp3v5.20130502.EUR"
 # - PLINK-style gene list: glist-hg19.gz
 HG19_GENES="${GWASTOOLKITDIR}/RESOURCES/glist-hg19.gz"
 ```
+
+# Epilogue
+That's it, you have made your first `GWASToolKit.conf` file. As you will notice, you can probably copy paste 95% from the example given in `EXAMPLES/`.
