@@ -4,7 +4,7 @@ To run any analysis, you need to set up the configuration file, `gwastoolkit.con
 
 We do have some assumptions:
 
-* `GWASToolKit` works on a `SGE` system which is `CentOS7+` based.
+* `GWASToolKit` works on a `Simple Linux Utility for Resource Management (SLURM)` system which is `CentOS7+` based.
 * You should have installed [QCTOOL v1.5](https://www.well.ox.ac.uk/~gav/qctool/index.html); currently `QCTOOL` is on v2, older versions can be found on the [BitBucket](https://bitbucket.org/gavinband/qctool/downloads/?tab=branches).
 * You should have installed [SNPTEST v2.5.4beta3+](https://www.well.ox.ac.uk/~gav/snptest/#frequentist_tests).
 * You should have installed [PLINK v1.9](https://www.cog-genomics.org/plink2/).
@@ -31,7 +31,7 @@ LOCUSZOOM13="/hpc/local/CentOS7/dhl_ec/software/locuszoom_1.3/bin/locuszoom"
 ```
 
 ## Memory & Time
-Since we are using the `Simple Linux Utility for Resource Management (SLURM)` system we need to provide memory and time settings for various steps in the process. For instance, for a GWAS we split the analyses per chromosome, which works for us with n = 2,000 samples. You will probably have to edit this, if your sample is larger. In our case the time and memory for the analysis of one chromosome is as follows:
+Since we are using the `SLURM` system we need to provide memory and time settings for various steps in the process. For instance, for a GWAS we split the analyses per chromosome, which works for us with n = 2,000 samples. You will probably have to edit this, if your sample is larger. In our case the time and memory for the analysis of one chromosome is as follows:
 ```
 QMEMGWAS="8G" # '8Gb' for GWAS
 QTIMEGWAS="12:00:00" # 12 hours for GWAS
